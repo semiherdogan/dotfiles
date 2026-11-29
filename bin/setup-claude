@@ -7,6 +7,9 @@ CLAUDE_DIR="$ROOT_DIR/claude"
 CLAUDE_AGENTS_DIR="$CLAUDE_DIR/agents"
 CLAUDE_HOOK="$CLAUDE_DIR/hooks/readonly-guard.mjs"
 CLAUDE_BIN_DIR="$CLAUDE_DIR/bin"
+CLAUDE_GW_DEFAULTS="$CLAUDE_DIR/gw-defaults.json"
+CLAUDE_GW_RELAY_TEMPLATE="$CLAUDE_DIR/gw-relay.md.tmpl"
+GW_RELAY_PLACEHOLDER="__AGENT__"
 CLAUDE_INSTRUCTIONS="$CLAUDE_DIR/CLAUDE.md"
 CLAUDE_SETTINGS="$CLAUDE_DIR/settings.json"
 CLAUDE_SETTINGS_LOCAL="$CLAUDE_DIR/settings.local.json"
@@ -81,6 +84,18 @@ install_bin() {
         [ -f "$script" ] || continue
         cp "$script" "$target/$(basename "$script")"
         chmod 755 "$target/$(basename "$script")"
+    done
+}
+
+# One `<agent>-gw` relay per agent listed in gw-defaults.json, so the relays cannot drift apart.
+install_gw() {
+    local template
+    local agent
+
+    cp "$CLAUDE_GW_DEFAULTS" "$1/gw-defaults.json"
+    template="$(cat "$CLAUDE_GW_RELAY_TEMPLATE")"
+    for agent in $(jq -r '.agents | keys[]' "$CLAUDE_GW_DEFAULTS"); do
+        printf '%s\n' "${template//"$GW_RELAY_PLACEHOLDER"/$agent}" > "$1/agents/$agent-gw.md"
     done
 }
 
@@ -174,6 +189,7 @@ mkdir -p "$CLAUDE_BASE"
 install_agents "$CLAUDE_BASE"
 install_hook "$CLAUDE_BASE"
 install_bin "$CLAUDE_BASE"
+install_gw "$CLAUDE_BASE"
 install_instructions "$CLAUDE_BASE"
 install_skills "$CLAUDE_BASE"
 install_settings "$CLAUDE_BASE"
@@ -181,6 +197,7 @@ install_settings "$CLAUDE_BASE"
 echo "Installed Claude Code agents to $CLAUDE_BASE/agents"
 echo "Installed read-only guard hook to $CLAUDE_BASE/hooks/readonly-guard.mjs"
 echo "Installed Claude Code scripts to $CLAUDE_BASE/bin"
+echo "Installed gateway defaults and <agent>-gw relays to $CLAUDE_BASE"
 echo "Installed Claude Code instructions to $CLAUDE_BASE/CLAUDE.md"
 echo "Installed Claude Code skills to $CLAUDE_BASE/skills"
 echo "Wrote Claude Code settings to $CLAUDE_BASE/settings.json from $CLAUDE_SETTINGS plus local overlay"

@@ -1,72 +1,209 @@
 #!/usr/bin/env bash
-# Runs the implementer headless on the shared LLM gateway, so its tokens do not count against the claude.ai subscription.
-# Usage: claude-gw [claude flags] < task    |    claude-gw [ctl] on|off|status (ctl alone means status)
+# Routes Claude Code agents to the shared LLM gateway instead of the claude.ai subscription, per agent and per model.
+# Usage:
+#   claude-gw run <agent> [claude flags] < task   run the agent headless on the gateway
+#   claude-gw status                              route, gateway model and model health per agent
+#   claude-gw on|off [agent]                      send one agent (default: all) to the gateway or back to the subscription
+#   claude-gw model <agent> <model>               gateway model for an agent: an alias from gw-defaults.json or a full ID
+#   claude-gw summary                             one-line route summary for the status line
+#   claude-gw hook                                UserPromptSubmit hook: routing note for the architect
+#   claude-gw ctl [args]                          slash-command entry point (status, on, off, model); no args means status
 
 set -euo pipefail
 
-# Keep in sync with GW_DISABLED_FLAG in claude/bin/statusline.
-DISABLED_FLAG="$HOME/.claude/claude-gw.disabled"
-HEALTH_PATH="/v1/models"
-HEALTH_TIMEOUT_SECONDS=5
+CLAUDE_HOME="$HOME/.claude"
+DEFAULTS_FILE="$CLAUDE_HOME/gw-defaults.json"
+STATE_FILE="$CLAUDE_HOME/gw-state.json"
+HEALTH_CACHE_DIR="${TMPDIR:-/tmp}/claude-gw-health"
+HEALTH_TTL_SECONDS=60
+HEALTH_TIMEOUT_SECONDS=20
+HEALTH_OK="ok"
+HEALTH_FAIL="fail"
+MESSAGES_PATH="/v1/messages"
+ANTHROPIC_VERSION="2023-06-01"
+HOOK_AGENT="architect"
+RELAY_SUFFIX="-gw"
+SUMMARY_AGENT_CHARS=3
+EXIT_USAGE=2
 EXIT_UNAVAILABLE=3
-UNAVAILABLE_HINT="use the subscription implementer instead."
+UNAVAILABLE_HINT="use the subscription agent instead."
+
+die() {
+    echo "claude-gw: $*" >&2
+    exit "$EXIT_USAGE"
+}
+
+[ -f "$DEFAULTS_FILE" ] || die "$DEFAULTS_FILE is missing; run bin/setup-claude"
+
+# Effective config: repo defaults with the user's per-agent overrides on top.
+config() {
+    if [ -f "$STATE_FILE" ]; then
+        jq -s '.[0] * {agents: (.[1].agents // {})}' "$DEFAULTS_FILE" "$STATE_FILE"
+    else
+        cat "$DEFAULTS_FILE"
+    fi
+}
 
 require_env() {
     : "${CLAUDE_GW_BASE_URL:?CLAUDE_GW_BASE_URL is not set (gateway root, without /v1)}"
     : "${LLM_GATEWAY_API_KEY:?LLM_GATEWAY_API_KEY is not set}"
 }
 
-healthy() {
-    curl -fsS -m "$HEALTH_TIMEOUT_SECONDS" -o /dev/null \
-        -H "Authorization: Bearer $LLM_GATEWAY_API_KEY" "$CLAUDE_GW_BASE_URL$HEALTH_PATH" 2>/dev/null
+require_agent() {
+    [ -n "${1:-}" ] || die "an agent name is required"
+    config | jq -e --arg a "$1" '.agents[$a] != null' >/dev/null || die "unknown agent: $1"
 }
 
-# `ctl` gives slash commands a form whose empty argument cannot fall through to a task run.
+set_state() {
+    local agent="$1" key="$2" value="$3" tmp
+    tmp="$(mktemp "$STATE_FILE.XXXXXX")"
+    { [ -f "$STATE_FILE" ] && cat "$STATE_FILE" || echo '{}'; } |
+        jq --arg a "$agent" --arg k "$key" --argjson v "$value" '.agents[$a][$k] = $v' >"$tmp"
+    mv "$tmp" "$STATE_FILE"
+}
+
+resolve_model() {
+    config | jq -r --arg m "$1" '.aliases[$m] // $m'
+}
+
+# A real one-token request: /v1/models stays up while a single overloaded model fails. Results are cached briefly.
+model_healthy() {
+    local model="$1" cache="$HEALTH_CACHE_DIR/$1" result="$HEALTH_FAIL"
+
+    mkdir -p "$HEALTH_CACHE_DIR"
+    if [ -f "$cache" ] && [ $(($(date +%s) - $(date -r "$cache" +%s))) -lt "$HEALTH_TTL_SECONDS" ]; then
+        [ "$(cat "$cache")" = "$HEALTH_OK" ]
+        return
+    fi
+    if curl -fsS -m "$HEALTH_TIMEOUT_SECONDS" -o /dev/null \
+        -H "Authorization: Bearer $LLM_GATEWAY_API_KEY" \
+        -H "anthropic-version: $ANTHROPIC_VERSION" \
+        -H "content-type: application/json" \
+        -d "$(jq -cn --arg m "$model" '{model: $m, max_tokens: 1, messages: [{role: "user", content: "ok"}]}')" \
+        "$CLAUDE_GW_BASE_URL$MESSAGES_PATH" 2>/dev/null; then
+        result="$HEALTH_OK"
+    fi
+    echo "$result" >"$cache"
+    [ "$result" = "$HEALTH_OK" ]
+}
+
+cmd_run() {
+    local agent="${1:-}" cfg model background arg
+    local args=()
+
+    require_agent "$agent"
+    shift
+    cfg="$(config)"
+    if [ "$(jq -r --arg a "$agent" '.agents[$a].enabled' <<<"$cfg")" != "true" ]; then
+        echo "claude-gw: $agent is not routed to the gateway (claude-gw on $agent); $UNAVAILABLE_HINT" >&2
+        exit "$EXIT_UNAVAILABLE"
+    fi
+    require_env
+    model="$(jq -r --arg a "$agent" '.agents[$a].model as $m | .aliases[$m] // $m' <<<"$cfg")"
+    if ! model_healthy "$model"; then
+        echo "claude-gw: gateway model $model failed its health check; $UNAVAILABLE_HINT" >&2
+        exit "$EXIT_UNAVAILABLE"
+    fi
+    background="$(jq -r '.backgroundModel' <<<"$cfg")"
+    while IFS= read -r arg; do
+        args+=("$arg")
+    done < <(jq -r --arg a "$agent" '.agents[$a].args // [] | .[]' <<<"$cfg")
+
+    # The gateway serves no haiku model, so Claude Code's background calls are pointed at backgroundModel.
+    ANTHROPIC_BASE_URL="$CLAUDE_GW_BASE_URL" \
+    ANTHROPIC_AUTH_TOKEN="$LLM_GATEWAY_API_KEY" \
+    ANTHROPIC_DEFAULT_HAIKU_MODEL="$background" \
+        exec claude -p --agent "$agent" --model "$model" --output-format text ${args[@]+"${args[@]}"} "$@"
+}
+
+cmd_switch() {
+    local enabled="$1" agent="${2:-}" a
+
+    if [ -n "$agent" ]; then
+        require_agent "$agent"
+        set_state "$agent" enabled "$enabled"
+    else
+        for a in $(config | jq -r '.agents | keys_unsorted[]'); do
+            set_state "$a" enabled "$enabled"
+        done
+    fi
+    cmd_status
+}
+
+cmd_model() {
+    local agent="${1:-}" model="${2:-}"
+
+    require_agent "$agent"
+    [ -n "$model" ] || die "usage: claude-gw model <agent> <model>"
+    set_state "$agent" model "$(jq -cn --arg m "$model" '$m')"
+    cmd_status
+}
+
+cmd_status() {
+    local cfg agent enabled model resolved health env_ok=true
+
+    cfg="$(config)"
+    { [ -n "${CLAUDE_GW_BASE_URL:-}" ] && [ -n "${LLM_GATEWAY_API_KEY:-}" ]; } || env_ok=false
+    printf '%-12s %-13s %-28s %s\n' agent route "gateway model" health
+    for agent in $(jq -r '.agents | keys_unsorted[]' <<<"$cfg"); do
+        enabled="$(jq -r --arg a "$agent" '.agents[$a].enabled' <<<"$cfg")"
+        model="$(jq -r --arg a "$agent" '.agents[$a].model' <<<"$cfg")"
+        resolved="$(jq -r --arg m "$model" '.aliases[$m] // $m' <<<"$cfg")"
+        health="-"
+        if [ "$enabled" = "true" ]; then
+            if [ "$env_ok" = false ]; then
+                health="env missing"
+            elif model_healthy "$resolved"; then
+                health="$HEALTH_OK"
+            else
+                health="FAILED"
+            fi
+        fi
+        printf '%-12s %-13s %-28s %s\n' "$agent" "$([ "$enabled" = "true" ] && echo gateway || echo subscription)" "$model ($resolved)" "$health"
+    done
+}
+
+cmd_summary() {
+    config | jq -r --argjson n "$SUMMARY_AGENT_CHARS" '
+        [.agents | to_entries[] | select(.value.enabled) | "\(.key[0:$n]):\(.value.model)"]
+        | if length == 0 then "gw off" else "gw " + join(" ") end'
+}
+
+# Plain stdout from a UserPromptSubmit hook is added to the model context; only the architect needs it.
+cmd_hook() {
+    local agent_type
+
+    agent_type="$(jq -r '.agent_type // empty' 2>/dev/null || true)"
+    [ "$agent_type" = "$HOOK_AGENT" ] || return 0
+    config | jq -r --arg s "$RELAY_SUFFIX" '
+        "Gateway routing for this request: "
+        + ([.agents | to_entries[] | if .value.enabled then "\(.key) -> \(.key)\($s)" else "\(.key) -> \(.key)" end] | join(", "))
+        + "."'
+}
+
+# Slash commands come through `ctl` so an empty argument means status and can never start a run.
 if [ "${1:-}" = "ctl" ]; then
     shift
-    set -- "${1:-status}"
+    [ "$#" -gt 0 ] || set -- status
+    case "$1" in
+        status | on | off | model) ;;
+        *) die "usage: /llm-gateway [status | on [agent] | off [agent] | model <agent> <model>]" ;;
+    esac
 fi
 
 case "${1:-}" in
-    off)
-        touch "$DISABLED_FLAG"
-        echo "claude-gw: disabled"
-        exit 0
+    run)
+        shift
+        cmd_run "$@"
         ;;
-    on)
-        rm -f "$DISABLED_FLAG"
-        echo "claude-gw: enabled"
-        exit 0
+    on) cmd_switch true "${2:-}" ;;
+    off) cmd_switch false "${2:-}" ;;
+    model)
+        shift
+        cmd_model "$@"
         ;;
-    status)
-        if [ -e "$DISABLED_FLAG" ]; then
-            echo "claude-gw: disabled"
-        else
-            require_env
-            healthy && echo "claude-gw: enabled, gateway reachable" || echo "claude-gw: enabled, gateway NOT reachable ($CLAUDE_GW_BASE_URL$HEALTH_PATH)"
-        fi
-        exit 0
-        ;;
+    status) cmd_status ;;
+    summary) cmd_summary ;;
+    hook) cmd_hook ;;
+    *) die "usage: claude-gw run <agent> | status | on|off [agent] | model <agent> <model> | summary | hook | ctl [args]" ;;
 esac
-
-if [ -e "$DISABLED_FLAG" ]; then
-    echo "claude-gw: gateway is switched off (claude-gw on to re-enable); $UNAVAILABLE_HINT" >&2
-    exit "$EXIT_UNAVAILABLE"
-fi
-
-require_env
-
-# Fail fast instead of letting a down gateway burn the relay's whole Bash timeout.
-if ! healthy; then
-    echo "claude-gw: gateway health check failed ($CLAUDE_GW_BASE_URL$HEALTH_PATH); $UNAVAILABLE_HINT" >&2
-    exit "$EXIT_UNAVAILABLE"
-fi
-
-# The gateway serves no haiku model; Claude Code's background calls use this one instead.
-CLAUDE_GW_HAIKU_MODEL="${CLAUDE_GW_HAIKU_MODEL:-claude-sonnet-5}"
-
-# -p ignores the agent's frontmatter permissionMode, so acceptEdits is passed explicitly.
-ANTHROPIC_BASE_URL="$CLAUDE_GW_BASE_URL" \
-ANTHROPIC_AUTH_TOKEN="$LLM_GATEWAY_API_KEY" \
-ANTHROPIC_DEFAULT_HAIKU_MODEL="$CLAUDE_GW_HAIKU_MODEL" \
-    exec claude -p --agent implementer --permission-mode acceptEdits --output-format text "$@"

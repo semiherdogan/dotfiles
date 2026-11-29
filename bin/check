@@ -25,6 +25,6 @@ echo "Checking Claude Code hook tests..."
 node --test claude/hooks/
 
 echo "Checking Claude Code JSON files..."
-jq -e . claude/settings.json claude/settings.local.example.json >/dev/null
+jq -e . claude/settings.json claude/settings.local.example.json claude/gw-defaults.json >/dev/null
 
 echo "All checks passed."

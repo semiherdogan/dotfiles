@@ -18,6 +18,11 @@
     "type": "command",
     "command": "~/.claude/bin/statusline"
   },
+  "hooks": {
+    "UserPromptSubmit": [
+      { "hooks": [{ "type": "command", "command": "~/.claude/bin/claude-gw hook" }] }
+    ]
+  },
   "env": {
     "DISABLE_TELEMETRY": "1",
     "DISABLE_ERROR_REPORTING": "1",

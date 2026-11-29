@@ -1,0 +1,14 @@
+{
+  "aliases": {
+    "sonnet": "claude-sonnet-5-5",
+    "opus": "claude-opus-5-5",
+    "fable": "claude-fable-5-1"
+  },
+  "backgroundModel": "claude-sonnet-5",
+  "agents": {
+    "implementer": { "enabled": true, "model": "sonnet", "args": ["--permission-mode", "acceptEdits"] },
+    "reviewer": { "enabled": true, "model": "opus", "args": [] },
+    "explorer": { "enabled": false, "model": "sonnet", "args": [] },
+    "researcher": { "enabled": false, "model": "sonnet", "args": ["--allowedTools", "WebSearch"] }
+  }
+}

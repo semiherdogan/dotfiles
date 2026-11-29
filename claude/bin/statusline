@@ -1,13 +1,11 @@
 #!/usr/bin/env bash
-# Claude Code status line: model, context use, subscription limits, and the implementer-gw switch.
+# Claude Code status line: model, context use, subscription limits, and which agents run on the LLM gateway.
 
 set -euo pipefail
 
-# Keep in sync with DISABLED_FLAG in claude/bin/claude-gw.
-GW_DISABLED_FLAG="$HOME/.claude/claude-gw.disabled"
-
-gw="gw on"
-[ -e "$GW_DISABLED_FLAG" ] && gw="gw off"
+input="$(cat)"
+# Reads local state only; no gateway request on each refresh.
+gw="$("$HOME/.claude/bin/claude-gw" summary 2>/dev/null || true)"
 
 # rate_limits and used_percentage can be absent early in a session; absent segments are skipped.
 jq -r --arg gw "$gw" '
@@ -18,5 +16,5 @@ jq -r --arg gw "$gw" '
         pct("5h"; .rate_limits.five_hour.used_percentage),
         pct("7d"; .rate_limits.seven_day.used_percentage),
         $gw
-    ] | map(select(. != null)) | join(" · ")
-'
+    ] | map(select(. != null and . != "")) | join(" · ")
+' <<<"$input"
