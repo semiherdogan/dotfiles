@@ -14,12 +14,17 @@
     }
   },
   "hasCompletedOnboarding": true,
+  "statusLine": {
+    "type": "command",
+    "command": "~/.claude/bin/statusline"
+  },
   "env": {
     "DISABLE_TELEMETRY": "1",
     "DISABLE_ERROR_REPORTING": "1",
     "DISABLE_AUTO_COMPACT": "1",
     "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
-    "CLAUDE_CODE_SUPPRESS_SESSION_ATTRIBUTION": "1"
+    "CLAUDE_CODE_SUPPRESS_SESSION_ATTRIBUTION": "1",
+    "BASH_MAX_TIMEOUT_MS": "1800000"
   },
   "permissions": {
     "allow": [
@@ -27,7 +32,8 @@
       "Bash(cat /tmp/*)", "Bash(jq *)", "Bash(yq *)",
       "Bash(git status *)", "Bash(git diff *)", "Bash(git log *)", "Bash(git show *)", "Bash(git rev-parse *)",
       "Bash(git ls-files *)", "Bash(git blame *)", "Bash(git merge-base *)",
-      "Bash(rg *)", "Bash(fd *)", "Bash(ls *)", "Bash(wc *)", "Bash(head *)", "Bash(tail *)", "Bash(mkdir *)", "Bash(touch *)"
+      "Bash(rg *)", "Bash(fd *)", "Bash(ls *)", "Bash(wc *)", "Bash(head *)", "Bash(tail *)", "Bash(mkdir *)", "Bash(touch *)",
+      "Bash(~/.claude/bin/claude-gw *)"
     ],
     "ask": [
       "Bash(gh *)",

@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Claude Code status line: model, context use, subscription limits, and the implementer-gw switch.
+
+set -euo pipefail
+
+# Keep in sync with DISABLED_FLAG in claude/bin/claude-gw.
+GW_DISABLED_FLAG="$HOME/.claude/claude-gw.disabled"
+
+gw="gw on"
+[ -e "$GW_DISABLED_FLAG" ] && gw="gw off"
+
+# rate_limits and used_percentage can be absent early in a session; absent segments are skipped.
+jq -r --arg gw "$gw" '
+    def pct($label; $value): if $value == null then empty else "\($label) \($value | floor)%" end;
+    [
+        .model.display_name,
+        pct("ctx"; .context_window.used_percentage),
+        pct("5h"; .rate_limits.five_hour.used_percentage),
+        pct("7d"; .rate_limits.seven_day.used_percentage),
+        $gw
+    ] | map(select(. != null)) | join(" · ")
+'

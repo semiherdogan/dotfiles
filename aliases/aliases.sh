@@ -41,6 +41,9 @@ claude() {
   fi
 }
 
+# Gateway implementer switch: claude-gw on|off|status
+alias claude-gw='"$HOME/.claude/bin/claude-gw"'
+
 # Folders
 alias www='cd ~/Code ; ll'
 alias www-bitcuket='cd ~/Code-bitbucket ; ll'

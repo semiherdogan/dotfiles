@@ -10,7 +10,7 @@ echo "Checking shell files with zsh..."
 zsh -n bootstrap.sh aliases/*.sh scripts/cb.sh alfred/scripts/*.sh
 
 echo "Checking shell files with bash..."
-bash -n bootstrap.sh aliases/*.sh scripts/cb.sh scripts/generate_prompt.sh bin/setup-pi bin/setup-claude bin/setup-opencode bin/setup-git
+bash -n bootstrap.sh aliases/*.sh scripts/cb.sh scripts/generate_prompt.sh bin/setup-pi bin/setup-claude bin/setup-opencode bin/setup-git claude/bin/claude-gw claude/bin/statusline
 
 echo "Checking POSIX shell scripts..."
 sh -n scripts/pi-commit-msg

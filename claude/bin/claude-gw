@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# Runs the implementer headless on the shared LLM gateway, so its tokens do not count against the claude.ai subscription.
+# Usage: claude-gw [claude flags] < task    |    claude-gw [ctl] on|off|status (ctl alone means status)
+
+set -euo pipefail
+
+# Keep in sync with GW_DISABLED_FLAG in claude/bin/statusline.
+DISABLED_FLAG="$HOME/.claude/claude-gw.disabled"
+HEALTH_PATH="/v1/models"
+HEALTH_TIMEOUT_SECONDS=5
+EXIT_UNAVAILABLE=3
+UNAVAILABLE_HINT="use the subscription implementer instead."
+
+require_env() {
+    : "${CLAUDE_GW_BASE_URL:?CLAUDE_GW_BASE_URL is not set (gateway root, without /v1)}"
+    : "${LLM_GATEWAY_API_KEY:?LLM_GATEWAY_API_KEY is not set}"
+}
+
+healthy() {
+    curl -fsS -m "$HEALTH_TIMEOUT_SECONDS" -o /dev/null \
+        -H "Authorization: Bearer $LLM_GATEWAY_API_KEY" "$CLAUDE_GW_BASE_URL$HEALTH_PATH" 2>/dev/null
+}
+
+# `ctl` gives slash commands a form whose empty argument cannot fall through to a task run.
+if [ "${1:-}" = "ctl" ]; then
+    shift
+    set -- "${1:-status}"
+fi
+
+case "${1:-}" in
+    off)
+        touch "$DISABLED_FLAG"
+        echo "claude-gw: disabled"
+        exit 0
+        ;;
+    on)
+        rm -f "$DISABLED_FLAG"
+        echo "claude-gw: enabled"
+        exit 0
+        ;;
+    status)
+        if [ -e "$DISABLED_FLAG" ]; then
+            echo "claude-gw: disabled"
+        else
+            require_env
+            healthy && echo "claude-gw: enabled, gateway reachable" || echo "claude-gw: enabled, gateway NOT reachable ($CLAUDE_GW_BASE_URL$HEALTH_PATH)"
+        fi
+        exit 0
+        ;;
+esac
+
+if [ -e "$DISABLED_FLAG" ]; then
+    echo "claude-gw: gateway is switched off (claude-gw on to re-enable); $UNAVAILABLE_HINT" >&2
+    exit "$EXIT_UNAVAILABLE"
+fi
+
+require_env
+
+# Fail fast instead of letting a down gateway burn the relay's whole Bash timeout.
+if ! healthy; then
+    echo "claude-gw: gateway health check failed ($CLAUDE_GW_BASE_URL$HEALTH_PATH); $UNAVAILABLE_HINT" >&2
+    exit "$EXIT_UNAVAILABLE"
+fi
+
+# The gateway serves no haiku model; Claude Code's background calls use this one instead.
+CLAUDE_GW_HAIKU_MODEL="${CLAUDE_GW_HAIKU_MODEL:-claude-sonnet-5}"
+
+# -p ignores the agent's frontmatter permissionMode, so acceptEdits is passed explicitly.
+ANTHROPIC_BASE_URL="$CLAUDE_GW_BASE_URL" \
+ANTHROPIC_AUTH_TOKEN="$LLM_GATEWAY_API_KEY" \
+ANTHROPIC_DEFAULT_HAIKU_MODEL="$CLAUDE_GW_HAIKU_MODEL" \
+    exec claude -p --agent implementer --permission-mode acceptEdits --output-format text "$@"

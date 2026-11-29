@@ -8,3 +8,7 @@
 # export NINE_ROUTER_API_KEY="<9router-api-key>"
 # export CF_ACCESS_CLIENT_ID="<client-id>.access"
 # export CF_ACCESS_CLIENT_SECRET="<client-secret>"
+
+# LLM gateway (pi provider and Claude Code implementer-gw)
+# export LLM_GATEWAY_API_KEY="<gateway-api-key>"
+# export CLAUDE_GW_BASE_URL="https://gateway.example.com"

@@ -6,11 +6,13 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CLAUDE_DIR="$ROOT_DIR/claude"
 CLAUDE_AGENTS_DIR="$CLAUDE_DIR/agents"
 CLAUDE_HOOK="$CLAUDE_DIR/hooks/readonly-guard.mjs"
+CLAUDE_BIN_DIR="$CLAUDE_DIR/bin"
 CLAUDE_INSTRUCTIONS="$CLAUDE_DIR/CLAUDE.md"
 CLAUDE_SETTINGS="$CLAUDE_DIR/settings.json"
 CLAUDE_SETTINGS_LOCAL="$CLAUDE_DIR/settings.local.json"
 SKILLS_DIR="$ROOT_DIR/pi/skills"
 LOCAL_SKILLS_DIR="$ROOT_DIR/pi/skills-local"
+CLAUDE_SKILLS_DIR="$CLAUDE_DIR/skills"
 
 TEMP_FILES=()
 
@@ -70,6 +72,18 @@ install_hook() {
     cp "$CLAUDE_HOOK" "$target/readonly-guard.mjs"
 }
 
+install_bin() {
+    local target="$1/bin"
+    local script
+
+    mkdir -p "$target"
+    for script in "$CLAUDE_BIN_DIR"/*; do
+        [ -f "$script" ] || continue
+        cp "$script" "$target/$(basename "$script")"
+        chmod 755 "$target/$(basename "$script")"
+    done
+}
+
 install_instructions() {
     local target="$1/CLAUDE.md"
 
@@ -85,7 +99,7 @@ install_skills() {
     local skills_dir
 
     mkdir -p "$target"
-    for skills_dir in "$SKILLS_DIR" "$LOCAL_SKILLS_DIR"; do
+    for skills_dir in "$SKILLS_DIR" "$LOCAL_SKILLS_DIR" "$CLAUDE_SKILLS_DIR"; do
         [ -d "$skills_dir" ] || continue
 
         for skill in "$skills_dir"/*; do
@@ -159,12 +173,14 @@ mkdir -p "$CLAUDE_BASE"
 
 install_agents "$CLAUDE_BASE"
 install_hook "$CLAUDE_BASE"
+install_bin "$CLAUDE_BASE"
 install_instructions "$CLAUDE_BASE"
 install_skills "$CLAUDE_BASE"
 install_settings "$CLAUDE_BASE"
 
 echo "Installed Claude Code agents to $CLAUDE_BASE/agents"
 echo "Installed read-only guard hook to $CLAUDE_BASE/hooks/readonly-guard.mjs"
+echo "Installed Claude Code scripts to $CLAUDE_BASE/bin"
 echo "Installed Claude Code instructions to $CLAUDE_BASE/CLAUDE.md"
 echo "Installed Claude Code skills to $CLAUDE_BASE/skills"
 echo "Wrote Claude Code settings to $CLAUDE_BASE/settings.json from $CLAUDE_SETTINGS plus local overlay"

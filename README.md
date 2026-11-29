@@ -43,6 +43,8 @@ That writes into `~/.claude/`. The `claude` alias starts the `architect` agent; 
 
 `bin/setup-claude` overwrites `~/.claude/settings.json` from `claude/settings.json` plus `claude/settings.local.json`, keeping a `.bak` of the previous file. Gateway config and secrets go in `claude/settings.local.json` (gitignored); see `claude/settings.local.example.json`.
 
+The `implementer-gw` agent relays implementation work to `claude/bin/claude-gw`, which runs the implementer headless on the shared LLM gateway instead of the claude.ai subscription. It needs `CLAUDE_GW_BASE_URL` (gateway root, without `/v1`) and `LLM_GATEWAY_API_KEY` in `local.sh`; see `local.example.sh`. Switch it with `/llm-gateway on|off|status` inside Claude Code or `claude-gw on|off|status` in a shell; the status line shows `gw on` or `gw off`.
+
 Set up OpenCode (instructions, agents, commands, skills, config):
 
 ```sh
