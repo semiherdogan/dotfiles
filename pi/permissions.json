@@ -63,7 +63,8 @@
         "pandoc": "allow",
         "xxd": "allow",
         "ps": "allow",
-        "set -o pipefail": "allow"
+        "set -o pipefail": "allow",
+        "read": "allow"
       }
     }
   }

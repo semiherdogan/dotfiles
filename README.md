@@ -33,6 +33,16 @@ Set up Pi (instructions, agents, extensions, skills, settings):
 
 That writes into `~/.pi/agent/`. See [pi/README.md](pi/README.md) for the layout, profiles, and local overrides.
 
+Set up Claude Code (instructions, agents, hooks, skills, settings):
+
+```sh
+/absolute/path/to/dotfiles/bin/setup-claude
+```
+
+That writes into `~/.claude/`. The `claude` alias starts the `architect` agent; `command claude` runs plain Claude Code.
+
+`bin/setup-claude` overwrites `~/.claude/settings.json` from `claude/settings.json` plus `claude/settings.local.json`, keeping a `.bak` of the previous file. Gateway config and secrets go in `claude/settings.local.json` (gitignored); see `claude/settings.local.example.json`.
+
 Set up OpenCode (instructions, agents, commands, skills, config):
 
 ```sh
@@ -66,6 +76,7 @@ The command uses PiBoard's active Pi runtime and the `9router/commit-generator` 
 - `aliases/`: tracked shell aliases and functions.
 - `alfred/`: Alfred workflow scripts and setup notes.
 - `pi/`: Pi instructions, agents, extensions, skills, profiles, and settings overlays. See [pi/README.md](pi/README.md).
+- `claude/`: Claude Code instructions, agents, read-only guard hook, and settings overlays.
 - `opencode/`: OpenCode instructions, agents, commands, profiles, and config overlays. See [opencode/README.md](opencode/README.md).
 - `scripts/`: small project helpers.
 - `terminal/`: terminal emulator and prompt configs. See [terminal/README.md](terminal/README.md).
@@ -73,6 +84,7 @@ The command uses PiBoard's active Pi runtime and the `9router/commit-generator` 
 - `local.sh`: optional untracked machine-specific commands.
 - `bin/setup-git`: configures Git include and global ignore paths for the current repo location.
 - `bin/setup-pi`: installs `pi/` into `~/.pi/agent`.
+- `bin/setup-claude`: installs `claude/` into `~/.claude`.
 - `bin/setup-opencode`: installs `opencode/` into `~/.config/opencode`.
 
 Use the example files as a starting point:

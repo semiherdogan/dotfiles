@@ -1,0 +1,46 @@
+{
+  "theme": "dark",
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
+  "enableArtifact": false,
+  "autoCompactEnabled": false,
+  "effortLevel": "high",
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "medium"
+    }
+  },
+  "hasCompletedOnboarding": true,
+  "env": {
+    "DISABLE_TELEMETRY": "1",
+    "DISABLE_ERROR_REPORTING": "1",
+    "DISABLE_AUTO_COMPACT": "1",
+    "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
+    "CLAUDE_CODE_SUPPRESS_SESSION_ATTRIBUTION": "1"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(lightpanda *)", "Bash(npm *)", "Bash(node *)", "Bash(curl *)", "Bash(mise *)", "Bash(docker *)",
+      "Bash(cat /tmp/*)", "Bash(jq *)", "Bash(yq *)",
+      "Bash(git status *)", "Bash(git diff *)", "Bash(git log *)", "Bash(git show *)", "Bash(git rev-parse *)",
+      "Bash(git ls-files *)", "Bash(git blame *)", "Bash(git merge-base *)",
+      "Bash(rg *)", "Bash(fd *)", "Bash(ls *)", "Bash(wc *)", "Bash(head *)", "Bash(tail *)", "Bash(mkdir *)", "Bash(touch *)"
+    ],
+    "ask": [
+      "Bash(gh *)",
+      "Bash(git commit *)", "Bash(git push *)", "Bash(git add *)"
+    ],
+    "deny": [
+      "Bash(git checkout *)", "Bash(git switch *)", "Bash(git restore *)", "Bash(git reset *)",
+      "Bash(git rebase *)", "Bash(git merge *)", "Bash(git cherry-pick *)",
+      "Bash(git stash *)", "Bash(git stage *)", "Bash(git pull *)", "Bash(git clean *)", "Bash(kubectl *)",
+
+      "Bash(npm publish *)", "Bash(pnpm publish *)", "Bash(yarn publish *)",
+      "Read(~/.ssh/**)", "Read(~/.aws/**)", "Read(~/.gnupg/**)", "Read(~/.config/gh/**)",
+      "Edit(~/.ssh/**)", "Edit(~/.aws/**)", "Edit(~/.gnupg/**)", "Edit(~/.config/gh/**)"
+    ]
+  }
+}

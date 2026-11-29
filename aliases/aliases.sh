@@ -14,6 +14,33 @@ alias ll='ls -lah'
 # Enable aliases to be sudo’ed
 alias sudo='sudo '
 
+# Claude Code: prompt only for plain interactive starts; flags, pipes and subcommands pass through.
+unalias claude 2>/dev/null
+claude() {
+  local agent="architect"
+  local subcommands=" agents attach auth auto-mode doctor gateway import install logs mcp plugin plugins purge respawn rm setup-token stop kill ultrareview update upgrade "
+  local arg answer
+
+  if [ -t 0 ] && [ -t 1 ] && [ -t 2 ]; then
+    case "$subcommands" in
+      *" ${1-} "*) [ -n "${1-}" ] && { command claude "$@"; return; } ;;
+    esac
+    for arg in "$@"; do
+      case "$arg" in
+        -p|--print|--agent|--agent=*|-h|--help|-v|--version) command claude "$@"; return ;;
+      esac
+    done
+    printf 'Start as %s agent? [Y/n] ' "$agent" >&2
+    read -r answer || { printf '\n' >&2; return 1; }
+    case "$answer" in
+      n|N|no|NO|No) command claude "$@" ;;
+      *) command claude --agent "$agent" "$@" ;;
+    esac
+  else
+    command claude "$@"
+  fi
+}
+
 # Folders
 alias www='cd ~/Code ; ll'
 alias www-bitcuket='cd ~/Code-bitbucket ; ll'

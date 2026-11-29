@@ -1,0 +1,12 @@
+{
+  "model": "<gateway-sonnet-model-id>",
+  "env": {
+    "ANTHROPIC_BASE_URL": "<gateway-url>",
+    "ANTHROPIC_AUTH_TOKEN": "<gateway-token>",
+    "ANTHROPIC_CUSTOM_HEADERS": "<optional-extra-headers>",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "ANTHROPIC_DEFAULT_FABLE_MODEL": "<gateway-fable-model-id>",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "<gateway-opus-model-id>",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "<gateway-sonnet-model-id>"
+  }
+}
