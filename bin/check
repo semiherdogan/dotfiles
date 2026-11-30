@@ -13,7 +13,7 @@ echo "Checking shell files with bash..."
 bash -n bootstrap.sh aliases/*.sh scripts/cb.sh scripts/generate_prompt.sh bin/setup-pi bin/setup-claude bin/setup-opencode bin/setup-git claude/bin/claude-gw claude/bin/statusline
 
 echo "Checking POSIX shell scripts..."
-sh -n scripts/pi-commit-msg
+sh -n scripts/ai-commit-msg
 
 echo "Checking for hardcoded dotfiles paths..."
 if rg -n "~/dotfiles" README.md bootstrap.sh aliases pi claude opencode bin/setup-pi bin/setup-claude bin/setup-opencode bin/setup-git gitconfig gitconfig.home.example work.example.sh local.example.sh >/dev/null; then

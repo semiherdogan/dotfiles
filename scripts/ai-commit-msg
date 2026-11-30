@@ -1,0 +1,34 @@
+#!/bin/sh
+# Reads the prompt (with the staged diff) from stdin, prints the commit message.
+set -eu
+
+model='commit-generator'
+timeout=120
+system_prompt='Write a Conventional Commit message based on the staged changes. Output only the message, with no code fences, quotes, or preamble.
+Use the format type: description, or type(scope): description when a scope adds clarity. Choose the type that describes the primary change: feat for new behavior, fix for a bug fix, chore for maintenance, or another appropriate type such as docs, refactor, test, or build.
+Write a specific, grammatical subject in the imperative mood, at most 72 characters including the prefix, with no trailing period. Prefer the subject alone. Only if the motivation or impact is not clear from the subject, add a blank line and exactly one short sentence. Never output more than two sentences total.'
+
+missing=''
+for name in NINE_ROUTER_BASE_URL NINE_ROUTER_API_KEY CF_ACCESS_CLIENT_ID CF_ACCESS_CLIENT_SECRET; do
+  eval "value=\${$name:-}"
+  [ -n "$value" ] || missing="$missing $name"
+done
+if [ -n "$missing" ]; then
+  echo "ai-commit-msg: missing env vars:$missing" >&2
+  exit 1
+fi
+
+# Headers go through stdin (-H @-) so secrets stay out of argv; the body uses fd 3.
+# No -L: a redirect must not forward the credentials to another host.
+/usr/bin/jq -Rs --arg model "$model" --arg system "$system_prompt" \
+  '{model: $model, stream: false, messages: [{role: "system", content: $system}, {role: "user", content: .}]}' |
+  {
+    printf 'Authorization: Bearer %s\nCF-Access-Client-Id: %s\nCF-Access-Client-Secret: %s\n' \
+      "$NINE_ROUTER_API_KEY" "$CF_ACCESS_CLIENT_ID" "$CF_ACCESS_CLIENT_SECRET" |
+      /usr/bin/curl -fsS --max-time "$timeout" --proto =https \
+        -H 'Content-Type: application/json' -H 'Accept: application/json' \
+        -H @- --data-binary @/dev/fd/3 \
+        "${NINE_ROUTER_BASE_URL%/}/chat/completions"
+  } 3<&0 |
+  /usr/bin/jq -er '.choices[0].message.content | select(type == "string" and length > 0)' \
+     || { echo "ai-commit-msg: no commit message in the response" >&2; exit 1; }

@@ -63,13 +63,13 @@ brew bundle --file /absolute/path/to/dotfiles/Brewfile
 
 ## Commit message generation
 
-Pipe a prompt containing the staged diff to `scripts/pi-commit-msg`:
+Pipe a prompt containing the staged diff to `scripts/ai-commit-msg`:
 
 ```sh
-git diff --cached | /absolute/path/to/dotfiles/scripts/pi-commit-msg
+git diff --cached | /absolute/path/to/dotfiles/scripts/ai-commit-msg
 ```
 
-The command uses PiBoard's active Pi runtime and the `9router/commit-generator` model. It requires PiBoard, the `ninerouter` Pi extension, and its [9router environment configuration](pi/README.md#extensions). It prints a message without creating a commit.
+The command calls 9router's chat completions API directly with `curl` and `jq` and uses the `commit-generator` model. It does not need PiBoard or the Pi extension. It requires `NINE_ROUTER_BASE_URL`, `NINE_ROUTER_API_KEY`, `CF_ACCESS_CLIENT_ID`, and `CF_ACCESS_CLIENT_SECRET` (see [9router environment configuration](pi/README.md#extensions) and `local.example.sh`). It prints a message without creating a commit.
 
 ## Layout
 
