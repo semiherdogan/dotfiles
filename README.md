@@ -69,7 +69,7 @@ Pipe a prompt containing the staged diff to `scripts/ai-commit-msg`:
 git diff --cached | /absolute/path/to/dotfiles/scripts/ai-commit-msg
 ```
 
-The command calls 9router's chat completions API directly with `curl` and `jq` and uses the `commit-generator` model. It does not need PiBoard or the Pi extension. It requires `NINE_ROUTER_BASE_URL`, `NINE_ROUTER_API_KEY`, `CF_ACCESS_CLIENT_ID`, and `CF_ACCESS_CLIENT_SECRET` (see [9router environment configuration](pi/README.md#extensions) and `local.example.sh`). It prints a message without creating a commit.
+The command calls the LLM gateway's chat completions API directly with `curl` and `jq` and uses the `glm-5.3-flash` model. It does not need PiBoard or the Pi extension. It requires `LLM_GATEWAY_BASE_URL` (including `/v1`) and `LLM_GATEWAY_API_KEY` (see `local.example.sh`). It prints a message without creating a commit.
 
 ## Layout
 

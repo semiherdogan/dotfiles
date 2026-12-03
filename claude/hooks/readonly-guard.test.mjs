@@ -1,17 +1,25 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const SCRIPT = fileURLToPath(new URL("./readonly-guard.mjs", import.meta.url));
 const EXIT_ALLOW = 0;
 const EXIT_BLOCK = 2;
+const PROJECT_DIR_ENV = "CLAUDE_PROJECT_DIR";
 
-function run(input) {
-  return spawnSync(process.execPath, [SCRIPT], { input, encoding: "utf8" });
+// The host session may export CLAUDE_PROJECT_DIR; drop it so only tests that opt in see a project allowlist.
+function run(input, projectDir) {
+  const env = { ...process.env };
+  delete env[PROJECT_DIR_ENV];
+  if (projectDir) env[PROJECT_DIR_ENV] = projectDir;
+  return spawnSync(process.execPath, [SCRIPT], { input, encoding: "utf8", env });
 }
 
-const runCommand = (command) => run(JSON.stringify({ tool_input: { command } }));
+const runCommand = (command, projectDir) => run(JSON.stringify({ tool_input: { command } }), projectDir);
 
 const ALLOWED = [
   "rg foo src",
@@ -51,6 +59,16 @@ const ALLOWED = [
   "sort -n f",
   "od -c f",
   "hexdump -C f",
+  "sed -n '1,20p' f",
+  "sed -n 5p f g",
+  "sed -n '$p' f",
+  "sed -n '1,3p;10,$p' f",
+  "cat f | sed -n '2,4p'",
+  "rg -n '^#' f | awk -F: '$1<260' | tail -4",
+  "awk '{print $1}' f",
+  "awk -F, -v n=2 '$1>5 || NR==1 {print $n}' f g",
+  "awk -F : 'NR>1{s+=$2} END{print s}' f",
+  "awk 'BEGIN{while ((getline line < \"f\") > 0) n++; print n}'",
 ];
 
 const BLOCKED = [
@@ -81,8 +99,30 @@ const BLOCKED = [
   "git reflog drop",
   "git diff --output=out.txt",
   "git log --output out.txt",
-  "sed -n '1,20p' f",
   "sed -n -I '' 's/a/b/' f",
+  "sed '1,20p' f",
+  "sed -n 's/a/b/p' f",
+  "sed -n '1w out' f",
+  "sed -n '1p;w out' f",
+  "sed -n '1e rm x' f",
+  "sed -n -e '1p' f",
+  "sed -n '1p' f -i",
+  "sed -n '1p' -- f",
+  "sed -n '1p' *.txt",
+  "sed -n",
+  "awk '{print > \"out\"}' f",
+  "awk '{print $1 >> \"out\"}' f",
+  "awk '{printf \"%s\", $1 > \"out\"}' f",
+  "awk '{print | \"sh\"}' f",
+  "awk 'BEGIN{\"date\" | getline d}'",
+  "awk 'BEGIN{system(\"rm x\")}'",
+  "awk '@include \"x\"'",
+  "awk -f prog.awk f",
+  "awk -i inplace '{print}' f",
+  "awk -e '{print}' f",
+  "awk '{print}' f -i",
+  "awk '{print}' *.txt",
+  "awk",
   "sed -i s/a/b/ file",
   "xxd -r -p - out",
   "xxd file",
@@ -125,9 +165,29 @@ for (const command of BLOCKED) {
   test(`blocks: ${JSON.stringify(command)}`, () => {
     const result = runCommand(command);
     assert.equal(result.status, EXIT_BLOCK);
-    assert.match(result.stderr, /^readonly-guard: blocked ".*": not in this agent's read-only allowlist\. For reads, use Read\/Grep\/Glob or an allowlisted command; for file changes, delegate to the implementer agent\.\n$/);
+    assert.match(result.stderr, /^readonly-guard: blocked ".*": .+\. For reads, use Read\/Grep\/Glob or an allowlisted command; for file changes, delegate to the implementer agent\.\n$/);
   });
 }
+
+const REASONS = [
+  ["rg -n \"a|^\\| *`?auth\" f", /: command or process substitution /],
+  ["echo $(id)", /: command or process substitution /],
+  ["cat <(ls)", /: command or process substitution /],
+  ["echo hi > out.txt", /: output redirection to a file /],
+  ["npm test", /: not in this agent's read-only allowlist\./],
+];
+
+for (const [command, reason] of REASONS) {
+  test(`names the block reason: ${JSON.stringify(command)}`, () => {
+    const result = runCommand(command);
+    assert.equal(result.status, EXIT_BLOCK);
+    assert.match(result.stderr, reason);
+  });
+}
+
+test("allows a literal backtick inside single quotes", () => {
+  assert.equal(runCommand("rg -n 'a|^\\| *`?auth' f").status, EXIT_ALLOW);
+});
 
 const WRITE_COMMAND = "echo x > /tmp/t";
 const runAs = (agentType) => run(JSON.stringify({ agent_type: agentType, tool_input: { command: WRITE_COMMAND } }));
@@ -141,6 +201,40 @@ for (const agentType of ["architect", "explorer", "reviewer"]) {
 for (const agentType of ["implementer", "general-purpose"]) {
   test(`allows writes from non read-only agent ${agentType}`, () => {
     assert.equal(runAs(agentType).status, EXIT_ALLOW);
+  });
+}
+
+function projectWith(config) {
+  const dir = mkdtempSync(join(tmpdir(), "readonly-guard-"));
+  mkdirSync(join(dir, ".claude"));
+  writeFileSync(join(dir, ".claude", "readonly-guard.json"), config);
+  return dir;
+}
+
+const OTP_PROJECT = projectWith(JSON.stringify({ allow: ["./otp", "make check"] }));
+
+const PROJECT_ALLOWED = ["./otp lint", "./otp db:fresh", "./otp", "VAR=1 ./otp test src", "make check -j2", "./otp ps | head -5"];
+const PROJECT_BLOCKED = ["otp lint", "make install", "make", "./otp lint > out.txt", "./otp $(rm x)", "./otp lint && rm x"];
+
+for (const command of PROJECT_ALLOWED) {
+  test(`project allowlist allows: ${JSON.stringify(command)}`, () => {
+    assert.equal(runCommand(command, OTP_PROJECT).status, EXIT_ALLOW);
+  });
+}
+
+for (const command of PROJECT_BLOCKED) {
+  test(`project allowlist still blocks: ${JSON.stringify(command)}`, () => {
+    assert.equal(runCommand(command, OTP_PROJECT).status, EXIT_BLOCK);
+  });
+}
+
+test("project allowlist is ignored without the project dir", () => {
+  assert.equal(runCommand("./otp lint").status, EXIT_BLOCK);
+});
+
+for (const config of ["not json", JSON.stringify({ allow: "./otp" }), JSON.stringify({ allow: [42, ""] })]) {
+  test(`malformed project allowlist allows nothing extra: ${config}`, () => {
+    assert.equal(runCommand("./otp lint", projectWith(config)).status, EXIT_BLOCK);
   });
 }
 

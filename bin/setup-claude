@@ -16,6 +16,7 @@ CLAUDE_SETTINGS_LOCAL="$CLAUDE_DIR/settings.local.json"
 SKILLS_DIR="$ROOT_DIR/pi/skills"
 LOCAL_SKILLS_DIR="$ROOT_DIR/pi/skills-local"
 CLAUDE_SKILLS_DIR="$CLAUDE_DIR/skills"
+ADHD_ALWAYS_FLAG=".i-have-adhd-always"
 
 TEMP_FILES=()
 
@@ -181,6 +182,11 @@ install_settings() {
     mv "$result" "$target"
 }
 
+# The i-have-adhd plugin's SessionStart hook loads its ruleset only when this flag exists.
+install_adhd_flag() {
+    touch "$1/$ADHD_ALWAYS_FLAG"
+}
+
 require_jq
 
 CLAUDE_BASE="$HOME/.claude"
@@ -193,6 +199,7 @@ install_gw "$CLAUDE_BASE"
 install_instructions "$CLAUDE_BASE"
 install_skills "$CLAUDE_BASE"
 install_settings "$CLAUDE_BASE"
+install_adhd_flag "$CLAUDE_BASE"
 
 echo "Installed Claude Code agents to $CLAUDE_BASE/agents"
 echo "Installed read-only guard hook to $CLAUDE_BASE/hooks/readonly-guard.mjs"
@@ -201,3 +208,4 @@ echo "Installed gateway defaults and <agent>-gw relays to $CLAUDE_BASE"
 echo "Installed Claude Code instructions to $CLAUDE_BASE/CLAUDE.md"
 echo "Installed Claude Code skills to $CLAUDE_BASE/skills"
 echo "Wrote Claude Code settings to $CLAUDE_BASE/settings.json from $CLAUDE_SETTINGS plus local overlay"
+echo "Enabled i-have-adhd always-on flag at $CLAUDE_BASE/$ADHD_ALWAYS_FLAG"

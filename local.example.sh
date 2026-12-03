@@ -9,6 +9,7 @@
 # export CF_ACCESS_CLIENT_ID="<client-id>.access"
 # export CF_ACCESS_CLIENT_SECRET="<client-secret>"
 
-# LLM gateway (pi provider and Claude Code implementer-gw)
+# LLM gateway (pi provider, Claude Code implementer-gw, ai-commit-msg)
+# export LLM_GATEWAY_BASE_URL="https://gateway.example.com/v1"
 # export LLM_GATEWAY_API_KEY="<gateway-api-key>"
 # export CLAUDE_GW_BASE_URL="https://gateway.example.com"

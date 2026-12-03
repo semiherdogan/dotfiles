@@ -28,3 +28,4 @@
     sw = switch
     d = diff
     lg = log --graph --decorate --oneline --abbrev-commit --all
+    undo-commit-keep-changes = reset --soft HEAD~1

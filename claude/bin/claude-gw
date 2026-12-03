@@ -109,6 +109,9 @@ cmd_run() {
         args+=("$arg")
     done < <(jq -r --arg a "$agent" '.agents[$a].args // [] | .[]' <<<"$cfg")
 
+    # The relay's shell may have drifted into a subdirectory; reads outside the working directory need a prompt the headless worker cannot show.
+    cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+
     # The gateway serves no haiku model, so Claude Code's background calls are pointed at backgroundModel.
     ANTHROPIC_BASE_URL="$CLAUDE_GW_BASE_URL" \
     ANTHROPIC_AUTH_TOKEN="$LLM_GATEWAY_API_KEY" \
