@@ -69,6 +69,13 @@ const ALLOWED = [
   "awk -F, -v n=2 '$1>5 || NR==1 {print $n}' f g",
   "awk -F : 'NR>1{s+=$2} END{print s}' f",
   "awk 'BEGIN{while ((getline line < \"f\") > 0) n++; print n}'",
+  "rg --files -g '!dist' --hidden | xargs wc -l",
+  "fd -e ts -0 | xargs -0 wc -l",
+  "xargs -r -n 1 head -5",
+  "xargs -n1 -P4 cat",
+  "xargs -I {} ls {}",
+  "xargs",
+  "xargs git log --oneline",
 ];
 
 const BLOCKED = [
@@ -151,6 +158,16 @@ const BLOCKED = [
   "ls && rm x",
   "ls & rm x",
   "VAR=1 rm x",
+  "xargs rm",
+  "rg --files | xargs rm -f",
+  "xargs -I {} mv {} out",
+  "xargs sh -c 'rm x'",
+  "xargs sed -n 1p",
+  "xargs awk '{print}'",
+  "xargs sort -o out",
+  "xargs -p wc -l",
+  "xargs --max-args=1 wc -l",
+  "xargs xargs rm",
 ];
 
 for (const command of ALLOWED) {
@@ -213,7 +230,7 @@ function projectWith(config) {
 
 const OTP_PROJECT = projectWith(JSON.stringify({ allow: ["./otp", "make check"] }));
 
-const PROJECT_ALLOWED = ["./otp lint", "./otp db:fresh", "./otp", "VAR=1 ./otp test src", "make check -j2", "./otp ps | head -5"];
+const PROJECT_ALLOWED = ["./otp lint", "./otp db:fresh", "./otp", "VAR=1 ./otp test src", "make check -j2", "./otp ps | head -5", "xargs ./otp test"];
 const PROJECT_BLOCKED = ["otp lint", "make install", "make", "./otp lint > out.txt", "./otp $(rm x)", "./otp lint && rm x"];
 
 for (const command of PROJECT_ALLOWED) {

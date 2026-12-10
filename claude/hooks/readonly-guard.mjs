@@ -48,6 +48,11 @@ const AWK_LOGICAL_OR = "||";
 const AWK_FORBIDDEN = [/\bsystem\s*\(/, /@/];
 // An unquoted glob could expand to a flag such as `-i`; the tokenizer cannot tell quoted from unquoted, so reject both.
 const GLOB_CHARS = /[*?[]/;
+const XARGS = "xargs";
+const XARGS_FLAG_OPTIONS = new Set(["0", "r", "t"]);
+const XARGS_VALUE_OPTIONS = new Set(["n", "P", "L", "I", "d", "s"]);
+// sed and awk are only safe because their file operands are checked; xargs appends unchecked operands from stdin.
+const XARGS_OPERAND_CHECKED_COMMANDS = new Set([SED, AWK]);
 
 // Per-project extra prefixes, e.g. `{"allow": ["./otp"]}` lets `./otp <anything>` through. Unreadable or malformed means none.
 const PROJECT_DIR_ENV = "CLAUDE_PROJECT_DIR";
@@ -342,13 +347,32 @@ function startsWithPrefix(words, prefix) {
   return prefix.length <= words.length && prefix.every((word, i) => word === words[i]);
 }
 
+// `xargs [-0rt] [-n|-P|-L|-I|-d|-s value] <cmd>` is allowed when `<cmd>` alone would be; bare `xargs` runs echo.
+function xargsAllowed(args, projectPrefixes) {
+  let i = 0;
+  while (i < args.length && args[i].startsWith(OPTION_PREFIX)) {
+    const letter = args[i][1];
+    if (args[i].length === 2 && XARGS_FLAG_OPTIONS.has(letter)) i += 1;
+    else if (XARGS_VALUE_OPTIONS.has(letter)) i += args[i].length === 2 ? 2 : 1;
+    else return false;
+  }
+  const command = args.slice(i);
+  if (command.length === 0) return true;
+  if (XARGS_OPERAND_CHECKED_COMMANDS.has(command[0])) return false;
+  return wordsAllowed(command, projectPrefixes);
+}
+
 function segmentAllowed(text, projectPrefixes) {
-  const words = tokenize(text);
+  return wordsAllowed(tokenize(text), projectPrefixes);
+}
+
+function wordsAllowed(words, projectPrefixes) {
   while (words.length > 0 && ASSIGNMENT.test(words[0])) words.shift();
   if (words.length === 0) return true;
   if (projectPrefixes.some((prefix) => startsWithPrefix(words, prefix))) return true;
 
   const [first, ...rest] = words;
+  if (first === XARGS) return xargsAllowed(rest, projectPrefixes);
   if (first === SED) return sedAllowed(rest);
   if (first === AWK) return awkAllowed(rest);
   if (first !== GIT && !ALLOWED_COMMANDS.has(first)) return false;
