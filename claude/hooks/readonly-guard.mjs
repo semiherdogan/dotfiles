@@ -8,7 +8,7 @@ const EXIT_ALLOW = 0;
 const EXIT_BLOCK = 2;
 
 // Frontmatter hooks of the `--agent` main session also fire for its subagents, so writers must be let through by name.
-const READ_ONLY_AGENTS = new Set(["architect", "explorer", "reviewer"]);
+const READ_ONLY_AGENTS = new Set(["architect", "explorer", "reviewer", "goldfish"]);
 
 const GIT = "git";
 const GIT_BRANCH = "git branch";

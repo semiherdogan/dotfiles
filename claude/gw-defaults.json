@@ -9,6 +9,7 @@
     "implementer": { "enabled": true, "model": "sonnet", "args": ["--permission-mode", "acceptEdits"] },
     "reviewer": { "enabled": true, "model": "opus", "args": ["--allowedTools", "Read,Grep,Glob,Bash,Skill"] },
     "explorer": { "enabled": false, "model": "sonnet", "args": ["--allowedTools", "Read,Grep,Glob,Bash"] },
-    "researcher": { "enabled": false, "model": "sonnet", "args": ["--allowedTools", "WebSearch,WebFetch,Read"] }
+    "researcher": { "enabled": false, "model": "sonnet", "args": ["--allowedTools", "WebSearch,WebFetch,Read"] },
+    "goldfish": { "enabled": false, "model": "opus", "args": ["--allowedTools", "Read,Grep,Glob,Bash"] }
   }
 }

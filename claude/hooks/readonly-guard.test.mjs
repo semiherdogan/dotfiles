@@ -209,7 +209,7 @@ test("allows a literal backtick inside single quotes", () => {
 const WRITE_COMMAND = "echo x > /tmp/t";
 const runAs = (agentType) => run(JSON.stringify({ agent_type: agentType, tool_input: { command: WRITE_COMMAND } }));
 
-for (const agentType of ["architect", "explorer", "reviewer"]) {
+for (const agentType of ["architect", "explorer", "reviewer", "goldfish"]) {
   test(`blocks writes from read-only agent ${agentType}`, () => {
     assert.equal(runAs(agentType).status, EXIT_BLOCK);
   });
