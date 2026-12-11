@@ -6,7 +6,7 @@ thinking: high
 color: "#FFD166"
 # `tools` is the child's --tools whitelist; `permission` is enforced by the runtime policy (see pi-open-agents PERMISSIONS.md).
 tools: [read, grep, find, ls, bash]
-# Shared read-only bash rules (rg, cat, read-only git, ...) come from agents["*"] in pi/permissions.json.
+# Shell commands are decided per agent by agent-guard; pi/permissions.json allows all bash.
 permission:
   edit: deny
   write: deny

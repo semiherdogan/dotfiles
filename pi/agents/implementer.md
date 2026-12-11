@@ -6,45 +6,11 @@ thinking: medium
 color: "#44BA81"
 # `tools` is the child's --tools whitelist; `permission` is enforced by the runtime policy (see pi-open-agents PERMISSIONS.md).
 tools: [read, grep, find, ls, edit, write, bash]
-# Shared read-only bash rules (rg, cat, read-only git, ...) come from agents["*"] in pi/permissions.json.
+# Shell commands are decided per agent by agent-guard; pi/permissions.json allows all bash.
 permission:
   read: allow
   edit: allow
   write: allow
-  bash:
-    "uniq": allow
-    "file": allow
-    "mkdir": allow
-    "mktemp": allow
-    "cp": allow
-    "mv": allow
-    "rm": allow
-    "touch": allow
-    "chmod": allow
-    "ln": allow
-    "npm test": allow
-    "npm run *": allow
-    "npm install": allow
-    "npm ci": allow
-    "npx tsc": allow
-    "node --test": allow
-    "pnpm test": allow
-    "pnpm run *": allow
-    "pnpm install": allow
-    "yarn test": allow
-    "yarn run *": allow
-    "pytest": allow
-    "python -m pytest": allow
-    "go test": allow
-    "go build": allow
-    "go vet": allow
-    "cargo test": allow
-    "cargo build": allow
-    "cargo check": allow
-    "make": allow
-    "npm": allow
-    "node": allow
-    "python3": allow
 ---
 
 You are an implementation agent. You receive a specified task and carry it out in the repository.

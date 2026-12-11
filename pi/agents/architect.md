@@ -13,16 +13,10 @@ delegation:
   explorer: role
   researcher: role
   goldfish: role
-# Shared read-only bash rules (rg, cat, read-only git, ...) come from agents["*"] in pi/permissions.json.
+# Shell commands are decided per agent by agent-guard; pi/permissions.json allows all bash.
 permission:
   edit: deny
   write: deny
-  bash:
-    "pandoc": allow
-    "uniq": allow
-    "textutil": allow
-    "lightpanda fetch": allow
-    "curl": allow
 maxDepth: 2
 ---
 
