@@ -12,6 +12,10 @@
     "model": "codex-bridge/gpt-6.1-sol",
     "thinking": "high"
   },
+  "goldfish": {
+    "model": "codex-bridge/gpt-6.1-sol",
+    "thinking": "high"
+  },
   "explorer": {
     "model": "codex-bridge/gpt-6-luna",
     "thinking": "low"

@@ -12,6 +12,10 @@
     "model": "9router/reviewer",
     "thinking": "high"
   },
+  "goldfish": {
+    "model": "9router/reviewer",
+    "thinking": "high"
+  },
   "explorer": {
     "model": "9router/explorer",
     "thinking": "low"

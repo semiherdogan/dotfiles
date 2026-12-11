@@ -9,7 +9,7 @@ opencode/
   AGENTS.md                     global instructions, copied verbatim
   opencode.json                 managed config (instructions, plugins, permissions, policies, compaction)
   opencode.local.json           machine-specific config (optional, gitignored)
-  agents/                       agent definitions (architect, implementer, reviewer)
+  agents/                       agent definitions (architect, implementer, reviewer, goldfish)
   commands/                     slash commands (/review)
   instructions/                 extra instruction files loaded through `instructions`
   providers/9router.json        static 9router provider block (models are fetched at setup time)
@@ -36,7 +36,7 @@ It never touches `service.json`. Arrays such as `plugins` and `permissions` are 
 
 ## Profiles
 
-| Profile | Default model | `explore` | `implementer` | `reviewer` | `architect` |
+| Profile | Default model | `explore` | `implementer` | `reviewer`, `goldfish` | `architect` |
 | --- | --- | --- | --- | --- | --- |
 | `openai` | `openai/gpt-6-astra` | `gpt-6-luna#low` | `gpt-6.1-sol#medium` | `gpt-6.1-sol#high` | `gpt-6-astra#medium` |
 | `9router` | `9router/cc/claude-opus-5-5` | `cc/claude-sonnet-5-5#low` | `cc/claude-sonnet-5-5#medium` | `cc/claude-opus-5-5#high` | `cc/claude-opus-5-5#high` |
@@ -77,7 +77,7 @@ If a variable is missing, curl is missing, 9router is unreachable, or the respon
 - `permissions` denies every `git` shell command except read-only inspection: `status`, `log`, `diff`, `show`, `ls-files`, `blame`, `describe`, `shortlog`, `rev-parse`, `rev-list`, `cat-file`, `ls-tree`, `merge-base`, `for-each-ref`, `show-ref`, `check-ignore`, `stash list/show`, `worktree list`, `config --get`, plus the exact forms `git branch`, `git branch --show-current`, `git tag`, `git remote`, `git remote -v`. `--output` is denied globally and in `reviewer` (wildcard match on the command text, so best effort). Wildcards cannot check flags the way pi's git-guard does, so `git grep` stays denied (grouped short flags such as `-iOsh` run a pager command) and `branch`, `tag`, `remote` are limited to those exact forms.
 - `default_agent` is `architect`.
 - `/review` runs the `reviewer` subagent on the uncommitted working tree.
-- `architect` is a read-only primary agent: it designs, delegates code changes to `implementer`, and verifies them with `reviewer`.
+- `architect` is a read-only primary agent: it designs, delegates code changes to `implementer`, and verifies them with `reviewer`. For high-risk plans it first asks `goldfish` for a fresh-eyes plan review.
 
 ## Not ported from pi
 

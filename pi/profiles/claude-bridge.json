@@ -12,6 +12,10 @@
     "model": "claude-bridge/claude-opus-5-5",
     "thinking": "high"
   },
+  "goldfish": {
+    "model": "claude-bridge/claude-opus-5-5",
+    "thinking": "high"
+  },
   "explorer": {
     "model": "claude-bridge/claude-sonnet-5-5",
     "thinking": "low"
