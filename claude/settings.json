@@ -82,11 +82,12 @@
     ],
     "ask": [
       "Bash(gh *)",
-      "Bash(git commit *)",
-      "Bash(git push *)",
-      "Bash(git add *)"
+      "Bash(stern *)"
     ],
     "deny": [
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "Bash(git add *)",
       "Bash(git checkout *)",
       "Bash(git switch *)",
       "Bash(git restore *)",
