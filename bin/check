@@ -21,9 +21,6 @@ if rg -n "~/dotfiles" README.md bootstrap.sh aliases pi claude opencode bin/setu
     exit 1
 fi
 
-echo "Checking Claude Code hook tests..."
-node --test claude/hooks/
-
 echo "Checking Claude Code JSON files..."
 jq -e . claude/settings.json claude/settings.local.example.json claude/gw-defaults.json >/dev/null
 

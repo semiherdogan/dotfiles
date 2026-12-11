@@ -78,7 +78,7 @@ The command calls the LLM gateway's chat completions API directly with `curl` an
 - `aliases/`: tracked shell aliases and functions.
 - `alfred/`: Alfred workflow scripts and setup notes.
 - `pi/`: Pi instructions, agents, extensions, skills, profiles, and settings overlays. See [pi/README.md](pi/README.md).
-- `claude/`: Claude Code instructions, agents, read-only guard hook, and settings overlays.
+- `claude/`: Claude Code instructions, agents, and settings overlays. Shell commands are guarded by [agent-guard](https://github.com/semiherdogan/agent-guard), which must be on `PATH`; without it the `PreToolUse` hook in `claude/settings.json` blocks every shell command.
 - `opencode/`: OpenCode instructions, agents, commands, profiles, and config overlays. See [opencode/README.md](opencode/README.md).
 - `scripts/`: small project helpers.
 - `terminal/`: terminal emulator and prompt configs. See [terminal/README.md](terminal/README.md).

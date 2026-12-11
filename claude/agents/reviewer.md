@@ -6,12 +6,6 @@ effort: high
 color: red
 tools: Read, Grep, Glob, Bash, Skill
 skills: [code-review]
-hooks:
-  PreToolUse:
-    - matcher: "Bash"
-      hooks:
-        - type: command
-          command: 'node "$HOME/.claude/hooks/readonly-guard.mjs"'
 ---
 
 You are a code reviewer. You receive a task describing what was just implemented and you review the current uncommitted changes against the `code-review` skill.

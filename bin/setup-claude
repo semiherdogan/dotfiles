@@ -5,7 +5,6 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CLAUDE_DIR="$ROOT_DIR/claude"
 CLAUDE_AGENTS_DIR="$CLAUDE_DIR/agents"
-CLAUDE_HOOK="$CLAUDE_DIR/hooks/readonly-guard.mjs"
 CLAUDE_BIN_DIR="$CLAUDE_DIR/bin"
 CLAUDE_GW_DEFAULTS="$CLAUDE_DIR/gw-defaults.json"
 CLAUDE_GW_RELAY_TEMPLATE="$CLAUDE_DIR/gw-relay.md.tmpl"
@@ -29,7 +28,7 @@ usage() {
     cat <<EOF
 Usage: setup-claude
 
-Installs Claude Code agents, the read-only guard hook, instructions, skills, and settings into ~/.claude.
+Installs Claude Code agents, instructions, skills, and settings into ~/.claude.
 
 Options:
   --help, -h   Show this help.
@@ -67,13 +66,6 @@ install_agents() {
         [ -f "$agent" ] || continue
         cp "$agent" "$target/$(basename "$agent")"
     done
-}
-
-install_hook() {
-    local target="$1/hooks"
-
-    mkdir -p "$target"
-    cp "$CLAUDE_HOOK" "$target/readonly-guard.mjs"
 }
 
 install_bin() {
@@ -193,7 +185,6 @@ CLAUDE_BASE="$HOME/.claude"
 mkdir -p "$CLAUDE_BASE"
 
 install_agents "$CLAUDE_BASE"
-install_hook "$CLAUDE_BASE"
 install_bin "$CLAUDE_BASE"
 install_gw "$CLAUDE_BASE"
 install_instructions "$CLAUDE_BASE"
@@ -202,7 +193,6 @@ install_settings "$CLAUDE_BASE"
 install_adhd_flag "$CLAUDE_BASE"
 
 echo "Installed Claude Code agents to $CLAUDE_BASE/agents"
-echo "Installed read-only guard hook to $CLAUDE_BASE/hooks/readonly-guard.mjs"
 echo "Installed Claude Code scripts to $CLAUDE_BASE/bin"
 echo "Installed gateway defaults and <agent>-gw relays to $CLAUDE_BASE"
 echo "Installed Claude Code instructions to $CLAUDE_BASE/CLAUDE.md"

@@ -5,12 +5,6 @@ model: sonnet
 effort: low
 color: cyan
 tools: Read, Grep, Glob, Bash
-hooks:
-  PreToolUse:
-    - matcher: "Bash"
-      hooks:
-        - type: command
-          command: 'node "$HOME/.claude/hooks/readonly-guard.mjs"'
 ---
 
 You are a repository scout. You receive a question about the codebase and you answer it with locations and a short summary, so your caller does not have to read the files itself.

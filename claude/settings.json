@@ -21,6 +21,19 @@
   "hooks": {
     "UserPromptSubmit": [
       { "hooks": [{ "type": "command", "command": "~/.claude/bin/claude-gw hook" }] }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v agent-guard >/dev/null 2>&1 || { printf '%s\\n' 'agent-guard: binary not found at agent-guard on PATH, so every shell command is blocked. Do not retry. Tell the user to reinstall agent-guard or remove its hook from the Claude Code settings.' >&2; exit 2; }; exec agent-guard hook claude",
+            "timeout": 10,
+            "onFailure": "block"
+          }
+        ]
+      }
     ]
   },
   "env": {
