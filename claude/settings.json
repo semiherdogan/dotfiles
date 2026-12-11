@@ -20,7 +20,14 @@
   },
   "hooks": {
     "UserPromptSubmit": [
-      { "hooks": [{ "type": "command", "command": "~/.claude/bin/claude-gw hook" }] }
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/bin/claude-gw hook"
+          }
+        ]
+      }
     ],
     "PreToolUse": [
       {
@@ -28,7 +35,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "command -v agent-guard >/dev/null 2>&1 || { printf '%s\\n' 'agent-guard: binary not found at agent-guard on PATH, so every shell command is blocked. Do not retry. Tell the user to reinstall agent-guard or remove its hook from the Claude Code settings.' >&2; exit 2; }; exec agent-guard hook claude",
+            "command": "command -v agent-guard >/dev/null 2>&1 || { printf '%s\\n' 'agent-guard fallback, printed only if the binary is missing: agent-guard on PATH not found, so shell commands are blocked. Tell the user to reinstall agent-guard or remove its hook from the Claude Code settings.' >&2; exit 2; }; exec agent-guard hook claude",
             "timeout": 10,
             "onFailure": "block"
           }
@@ -46,25 +53,63 @@
   },
   "permissions": {
     "allow": [
-      "Bash(lightpanda *)", "Bash(npm *)", "Bash(node *)", "Bash(curl *)", "Bash(mise *)", "Bash(docker *)",
-      "Bash(cat /tmp/*)", "Bash(jq *)", "Bash(yq *)",
-      "Bash(git status *)", "Bash(git diff *)", "Bash(git log *)", "Bash(git show *)", "Bash(git rev-parse *)",
-      "Bash(git ls-files *)", "Bash(git blame *)", "Bash(git merge-base *)",
-      "Bash(rg *)", "Bash(fd *)", "Bash(ls *)", "Bash(wc *)", "Bash(head *)", "Bash(tail *)", "Bash(mkdir *)", "Bash(touch *)",
+      "Bash(lightpanda *)",
+      "Bash(npm *)",
+      "Bash(node *)",
+      "Bash(curl *)",
+      "Bash(mise *)",
+      "Bash(docker *)",
+      "Bash(cat /tmp/*)",
+      "Bash(jq *)",
+      "Bash(yq *)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(git rev-parse *)",
+      "Bash(git ls-files *)",
+      "Bash(git blame *)",
+      "Bash(git merge-base *)",
+      "Bash(rg *)",
+      "Bash(fd *)",
+      "Bash(ls *)",
+      "Bash(wc *)",
+      "Bash(head *)",
+      "Bash(tail *)",
+      "Bash(mkdir *)",
+      "Bash(touch *)",
       "Bash(~/.claude/bin/claude-gw *)"
     ],
     "ask": [
       "Bash(gh *)",
-      "Bash(git commit *)", "Bash(git push *)", "Bash(git add *)"
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "Bash(git add *)"
     ],
     "deny": [
-      "Bash(git checkout *)", "Bash(git switch *)", "Bash(git restore *)", "Bash(git reset *)",
-      "Bash(git rebase *)", "Bash(git merge *)", "Bash(git cherry-pick *)",
-      "Bash(git stash *)", "Bash(git stage *)", "Bash(git pull *)", "Bash(git clean *)", "Bash(kubectl *)",
-
-      "Bash(npm publish *)", "Bash(pnpm publish *)", "Bash(yarn publish *)",
-      "Read(~/.ssh/**)", "Read(~/.aws/**)", "Read(~/.gnupg/**)", "Read(~/.config/gh/**)",
-      "Edit(~/.ssh/**)", "Edit(~/.aws/**)", "Edit(~/.gnupg/**)", "Edit(~/.config/gh/**)"
+      "Bash(git checkout *)",
+      "Bash(git switch *)",
+      "Bash(git restore *)",
+      "Bash(git reset *)",
+      "Bash(git rebase *)",
+      "Bash(git merge *)",
+      "Bash(git cherry-pick *)",
+      "Bash(git stash *)",
+      "Bash(git stage *)",
+      "Bash(git pull *)",
+      "Bash(git clean *)",
+      "Bash(kubectl *)",
+      "Bash(npm publish *)",
+      "Bash(pnpm publish *)",
+      "Bash(yarn publish *)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.gnupg/**)",
+      "Read(~/.config/gh/**)",
+      "Edit(~/.ssh/**)",
+      "Edit(~/.aws/**)",
+      "Edit(~/.gnupg/**)",
+      "Edit(~/.config/gh/**)"
     ]
   }
 }
