@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+AGENTS_SRC="$ROOT_DIR/agents"
+CONFIG_SRC="$ROOT_DIR/agent-cli/config.yaml"
+CONFIG_LOCAL_SRC="$ROOT_DIR/agent-cli/config.local.yaml"
+CONFIG_LOCAL_EXAMPLE="$ROOT_DIR/agent-cli/config.local.example.yaml"
+
+AGENTS_DEST="$HOME/.agents"
+CONFIG_DIR="$HOME/.config/agent-cli"
+CONFIG_DEST="$CONFIG_DIR/config.yaml"
+CONFIG_LOCAL_DEST="$CONFIG_DIR/config.local.yaml"
+
+DRY_RUN=0
+
+usage() {
+    cat <<EOF
+Usage: setup-agents [--dry-run]
+
+Links agent-cli configuration from this repository:
+  ~/.agents                          -> <repo>/agents
+  ~/.config/agent-cli/config.yaml    -> <repo>/agent-cli/config.yaml
+  ~/.config/agent-cli/config.local.yaml -> <repo>/agent-cli/config.local.yaml
+
+The local file is ignored by git and never created here. When it is missing,
+copy agent-cli/config.local.example.yaml to agent-cli/config.local.yaml in the
+repository and run this script again.
+
+An existing destination that is not already the right link is moved to
+<name>.backup-<YYYYMMDD-HHMMSS> next to it first. Nothing is deleted.
+
+Options:
+  --dry-run    Print what would be done and change nothing.
+  --help, -h   Show this help.
+EOF
+}
+
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --help | -h)
+            usage
+            exit 0
+            ;;
+        --dry-run)
+            DRY_RUN=1
+            ;;
+        *)
+            echo "Unknown option: $1" >&2
+            usage >&2
+            exit 1
+            ;;
+    esac
+    shift
+done
+
+run() {
+    if [ "$DRY_RUN" -eq 1 ]; then
+        echo "would run: $*"
+    else
+        "$@"
+    fi
+}
+
+link() {
+    local source="$1"
+    local dest="$2"
+    local backup
+
+    if [ -L "$dest" ] && [ "$(readlink "$dest")" = "$source" ]; then
+        echo "Already linked: $dest -> $source"
+        return
+    fi
+
+    run mkdir -p "$(dirname "$dest")"
+
+    if [ -e "$dest" ] || [ -L "$dest" ]; then
+        backup="$dest.backup-$(date +%Y%m%d-%H%M%S)"
+        echo "Moving $dest to $backup"
+        run mv "$dest" "$backup"
+    fi
+
+    echo "Linking $dest -> $source"
+    run ln -s "$source" "$dest"
+}
+
+link "$AGENTS_SRC" "$AGENTS_DEST"
+link "$CONFIG_SRC" "$CONFIG_DEST"
+
+if [ -e "$CONFIG_LOCAL_SRC" ]; then
+    link "$CONFIG_LOCAL_SRC" "$CONFIG_LOCAL_DEST"
+else
+    echo "No $CONFIG_LOCAL_SRC: copy $CONFIG_LOCAL_EXAMPLE to $CONFIG_LOCAL_SRC and run this script again."
+fi

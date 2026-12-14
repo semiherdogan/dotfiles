@@ -53,6 +53,18 @@ Set up OpenCode (instructions, agents, commands, skills, config):
 
 That writes into `~/.config/opencode/`. See [opencode/README.md](opencode/README.md) for the layout, profiles, and providers.
 
+Set up agent-cli (agent definitions, skills, global instructions, config):
+
+```sh
+/absolute/path/to/dotfiles/bin/setup-agents
+```
+
+`agents/` holds what agent-cli reads from `~/.agents` (`AGENTS.md`, `agents/*.md`, `skills/*/`); `agent-cli/` holds its shared `config.yaml`, `config.local.example.yaml` and your untracked `config.local.yaml`. The script links `~/.agents` to `agents/`, `~/.config/agent-cli/config.yaml` to `agent-cli/config.yaml` and, when it exists, `~/.config/agent-cli/config.local.yaml` to `agent-cli/config.local.yaml`, so an edit under `~/.agents` is an edit in the repository. It is idempotent: a correct link is left alone, anything else at the destination is moved to `<name>.backup-<timestamp>` first and nothing is deleted. `--dry-run` prints the plan without changing anything.
+
+Machine-specific providers (a company gateway and its key variable), aliases and profiles go in `agent-cli/config.local.yaml` in the repository, which agent-cli merges over the shared file through the link in `~/.config/agent-cli/`. It is ignored by git and the script never creates it. On a new machine, copy `agent-cli/config.local.example.yaml` to `agent-cli/config.local.yaml`, edit it, and run `bin/setup-agents` again.
+
+Agent files name a role (`primary`, `worker`, `strong`, `cheap`) instead of a model, and the active profile maps each role to a model: `claude` in the shared config, any others in the local file. Switch with `agent-cli profile NAME`, or `/profile NAME` in the chat. The active profile is stored per machine in `~/.local/state/agent-cli/profile` (outside the repository); without it the config's `profile` applies. This needs an `agent-cli` build that has profiles.
+
 Terminal emulator and prompt setup lives in [terminal/README.md](terminal/README.md).
 
 Install common macOS packages with Homebrew:

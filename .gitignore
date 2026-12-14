@@ -11,6 +11,7 @@
 /opencode/profiles/active.json
 /opencode/profiles/work*.json
 /opencode/opencode.local.json
+/agent-cli/config.local.yaml
 /alfred/scripts/toggle-app
 
 /terminal/iterm2.json

@@ -1,0 +1,51 @@
+# Shared agent-cli configuration, identical on every machine.
+# Linked from ~/.config/agent-cli/config.yaml by bin/setup-agents.
+# Machine-specific providers, aliases and profiles go in agent-cli/config.local.yaml next to this
+# file (see config.local.example.yaml); it is linked the same way, merged over this one and git-ignored.
+# Switch profile for this machine: `agent-cli profile NAME` (or `/profile NAME` in the chat).
+default_agent: architect
+default_model: worker
+profile: claude
+
+providers:
+  claude:
+    type: claude-code
+    append_system_prompt: false
+
+  openrouter:
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+
+  # 9router:
+  #   base_url: https://9router.example.com/v1
+  #   api_key_env: NINE_ROUTER_AGENT_CLI_API_KEY
+  #   headers:
+  #     CF-Access-Client-Id: ${CF_ACCESS_CLIENT_ID}
+  #     CF-Access-Client-Secret: ${CF_ACCESS_CLIENT_SECRET}
+
+# Roles used by the agent files: primary, worker, strong, cheap.
+profiles:
+  claude:
+    primary: claude/fable
+    worker: claude/sonnet
+    strong: claude/opus
+    cheap: claude/haiku
+
+models:
+  fable: claude/fable
+  opus: claude/opus
+  sonnet: claude/sonnet
+  haiku: claude/haiku
+
+  mini: openrouter/openai/gpt-4o-mini
+
+context:
+  claude/fable: 1000000
+  claude/opus: 1000000
+  claude/sonnet: 1000000
+  claude/haiku: 1000000
+
+  fable: 1000000
+  opus: 1000000
+  sonnet: 1000000
+  haiku: 1000000

@@ -1,0 +1,29 @@
+# Example machine-local agent-cli configuration.
+# Copy to agent-cli/config.local.yaml in the repository (git-ignored), edit, then run bin/setup-agents
+# to link it to ~/.config/agent-cli/config.local.yaml.
+# It is merged over config.yaml; keep hosts and anything machine-specific here, not in the repository.
+providers:
+  llm-gateway:
+    base_url: https://gateway.example.com/v1
+    api_key_env: EXAMPLE_GATEWAY_API_KEY   # name of the env var holding the key, never the key
+
+# Same four roles as the profiles in config.yaml, so switching profile keeps every agent resolvable.
+# Switch with `agent-cli profile gateway`.
+profiles:
+  gateway:
+    primary: llm-gateway/example-primary-model
+    worker: llm-gateway/example-worker-model
+    strong: llm-gateway/example-strong-model
+    cheap: llm-gateway/example-cheap-model
+
+# Optional aliases for `--model`.
+models:
+  gw-worker: llm-gateway/example-worker-model
+
+# Context windows in tokens, keyed by the full provider/model-id so they follow the role.
+context:
+  llm-gateway/example-primary-model: 1000000
+  llm-gateway/example-worker-model: 1000000
+  llm-gateway/example-strong-model: 1000000
+  llm-gateway/example-cheap-model: 1000000
+  gw-worker: 1000000
