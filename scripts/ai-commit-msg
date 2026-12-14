@@ -1,2 +1,0 @@
-#!/bin/sh
-exec /Users/semih/.local/bin/agent-cli run --agent commit
