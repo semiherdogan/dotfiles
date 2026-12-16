@@ -44,6 +44,7 @@ Git / workflow:
 - Local changes only.
 - Read-only Git inspection does not require approval.
 - The index is mine. I stage hunks while reviewing your work, so staged changes you did not make are expected. Do not mention them, explain them, or try to unstage or restore them. Work on the working tree and ignore staging state.
+- Commit state is mine as well. Do not check for, report or remind me about uncommitted or unpushed changes, do not list committing as a next step, and do not mention that nothing was committed. Run `git status`, `git diff` or `git log` only when the task itself needs them (a review of the working tree, finding what a previous change touched), not to close out a reply.
 - Before any Git action that changes the working tree, index, history, branches, or remote state, require an unambiguous user request. This includes staging, restoring, stashing, switching or creating branches, committing, amending, rebasing, cherry-picking, merging, pulling, pushing, opening PRs, and deleting branches.
 - Treat short phrases such as "commit ok", "commit done", and "committed" as status reports that the user already committed, not as authorization to commit. If intent is ambiguous, ask for confirmation before running the Git action.
 - Stop after requested local changes and wait for review.
