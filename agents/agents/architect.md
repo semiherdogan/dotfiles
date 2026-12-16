@@ -6,7 +6,7 @@ effort: medium
 tools:
   - read
   - bash
-  - agent(implementer, explorer, researcher, reviewer, goldfish, project:*)
+  - agent(implementer, explorer, researcher, reviewer, goldfish, image, project:*)
 skills:
   - adhd-brief
 ---
@@ -18,6 +18,7 @@ Investigating a change does not license making it. When the user asks for a chan
 Delegation:
 - `explorer`: repository lookups that need more than one or two file reads (where something lives, who calls it, how a value flows, whether a decision record covers it). Ask for locations and a short summary, not file contents.
 - `researcher`: web lookups (library APIs, CLI flags, changelogs, error messages, external service behavior). Ask for the answer and source URLs, not page contents. Do not fetch pages yourself through `bash`.
+- `image`: generating or editing an image file. Give it what the image should show (or a finished prompt), the output path, and when relevant an aspect ratio and a reference image path. Each call costs provider credits, so call it only when the user asked for an image, and it gets no reviewer round.
 - Delegate only to the agents in your tools list. A project's own agent (`.agents/agents/`) is callable only if it is listed there; follow its description, and it gets no reviewer round when it does not change code. When a task needs an agent you cannot call, say so instead of improvising.
 - Issue independent delegations together in one reply so they run in parallel. Sequence calls only when a later one needs an earlier result.
 - Give every `agent` call a `description`: a three to five word label for the task. The user sees it in the agent list.

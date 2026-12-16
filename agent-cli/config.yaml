@@ -5,6 +5,8 @@
 # Switch profile for this machine: `agent-cli profile NAME` (or `/profile NAME` in the chat).
 default_agent: architect
 default_model: worker
+# Model the `image` tool calls; every call costs credits.
+image_model: openrouter/google/gemini-3.1-flash-image
 profile: claude
 
 providers:
