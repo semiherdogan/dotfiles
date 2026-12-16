@@ -14,6 +14,7 @@ Writing style:
 
 Search / code analysis rules:
 - Locate relevant files and sections before reading large files; prefer targeted line ranges over full-file reads.
+- Before reading a source file longer than a few hundred lines, call `outline` on it (when you have that tool) and read only the ranges you need.
 - Before broad refactors or automated rewrites, locate all matches, summarize findings, keep the rewrite rule simple, inspect the diff, and avoid unrelated changes.
 
 Context / output discipline:
