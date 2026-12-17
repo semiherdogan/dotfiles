@@ -26,4 +26,3 @@ context:
   llm-gateway/example-worker-model: 1000000
   llm-gateway/example-strong-model: 1000000
   llm-gateway/example-cheap-model: 1000000
-  gw-worker: 1000000

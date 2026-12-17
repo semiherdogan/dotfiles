@@ -50,7 +50,4 @@ context:
   claude/sonnet: 1000000
   claude/haiku: 1000000
 
-  fable: 1000000
-  opus: 1000000
-  sonnet: 1000000
-  haiku: 1000000
+  openrouter/openai/gpt-4o-mini: 128000
