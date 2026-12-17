@@ -1,7 +1,7 @@
 ---
 name: image
 description: "Generates or edits an image with the configured image model and writes it to the path it is given. Give it what the image should show, the output path, and optionally an aspect ratio and a reference image. Each image costs provider credits."
-model: mini
+model: cheap
 tools:
   - read
   - image
