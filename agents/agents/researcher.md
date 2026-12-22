@@ -1,7 +1,7 @@
 ---
 name: researcher
 description: "Web lookup on a cheaper model. Fetches pages and APIs, answers a question with a short summary and source URLs. Never edits."
-model: worker
+model: cheap
 effort: low
 tools:
   - read

@@ -1,7 +1,7 @@
 ---
 name: explorer
 description: "Read-only repository scout on a cheaper model. Answers 'where is X, who calls Y, is there a decision record about Z' with locations and a short summary. Never edits."
-model: worker
+model: cheap
 effort: low
 tools:
   - read
