@@ -12,7 +12,7 @@ profile: claude
 providers:
   claude:
     type: claude-code
-    append_system_prompt: false
+    append_system_prompt: true
 
   openai:
     type: chatgpt
