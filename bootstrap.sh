@@ -40,6 +40,11 @@ source_optional_files() {
 configure_zsh() {
     [ -n "${ZSH_VERSION:-}" ] || return
 
+    # Homebrew's completion files are only found when its site-functions is on fpath before compinit.
+    # Appended so zsh's own functions, such as _git, keep priority.
+    local brew_functions="${HOMEBREW_PREFIX:-/opt/homebrew}/share/zsh/site-functions"
+    # eval keeps the zsh array syntax away from POSIX sh parsers.
+    [ -d "$brew_functions" ] && eval '(( ${fpath[(Ie)$brew_functions]} )) || fpath+=("$brew_functions")'
     autoload -Uz compinit && compinit
     zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
     zstyle ':completion:*' menu select=2
